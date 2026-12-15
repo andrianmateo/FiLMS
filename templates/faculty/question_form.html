@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Edit question{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'faculty:module_detail' module.pk %}">{{ module.title }}</a> ›</div><h1>Edit {{ question.get_question_type_display|lower }}</h1></div>
+<form method="post" class="panel form-wide">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="row"><button class="btn" type="submit" name="save_approve" value="1">Save and approve</button><button class="btn secondary" type="submit">Save only</button><a class="btn ghost" href="{% url 'faculty:module_detail' module.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

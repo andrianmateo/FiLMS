@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My progress{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My progress</h1><p class="muted">Practice results are for you. They are not grades.</p></div>
+<div class="figures">
+  <div><strong>{{ points }}</strong><span>points</span></div>
+  <div><strong>{{ attempt_count }}</strong><span>games played</span></div>
+  <div><strong>{% if accuracy is not None %}{{ accuracy }}%{% else %}–{% endif %}</strong><span>overall accuracy</span></div>
+  <div><strong>{{ earned_count }}</strong><span>of {{ badges|length }} badges</span></div>
+</div>
+<h2>Badges</h2>
+<div class="badges">{% for item in badges %}
+  <div class="badge {% if item.earned %}earned{% else %}locked{% endif %}"><span class="icon {% if not item.earned %}icon-lock{% endif %}">{{ item.badge.icon }}</span><strong>{{ item.badge.name }}</strong><div class="small muted">{{ item.badge.description }}</div>
+  {% if item.earned %}<div class="small" style="margin-top:.3rem">Earned {{ item.earned.earned_at|date:"M j, Y" }}</div>{% endif %}</div>{% endfor %}</div>
+<h2 style="margin-top:2rem">Game history</h2>
+{% if history %}<div class="panel" style="padding:0"><div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Module</th><th>Game</th><th class="num">Score</th><th class="num">Points</th></tr></thead>
+  <tbody>{% for a in history %}<tr><td>{{ a.completed_at|date:"M j, g:i A" }}</td><td><a href="{% url 'student:module_detail' a.module.pk %}">{{ a.module.title }}</a><br><span class="muted small">{{ a.module.course.label }}</span></td><td>{{ a.get_game_type_display }}</td><td class="num">{{ a.score }} / {{ a.total_items }}</td><td class="num">{{ a.points }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% else %}<div class="empty"><strong>You have not played yet.</strong>Open a module and try a game to start earning points.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Hello, {{ user.first_name|default:user.username }}</h1><p class="muted">Pick up where you left off, or open a course.</p></div>
+<div class="figures">
+  <div><strong>{{ points }}</strong><span>points</span></div>
+  <div><strong>{{ attempt_count }}</strong><span>games played</span></div>
+  <div><strong>{{ badge_count }}</strong><span>badges</span></div>
+</div>
+{% if ready_modules %}
+<div class="panel"><h2>Ready to review</h2>
+  <ul style="margin:0;padding-left:1.1rem">{% for m in ready_modules %}<li><a href="{% url 'student:module_detail' m.pk %}">{{ m.title }}</a> <span class="muted small">{{ m.course.label }}</span></li>{% endfor %}</ul></div>
+<div style="height:1.25rem"></div>
+{% endif %}
+<h2>My courses</h2>
+{% if courses %}
+<div class="grid">{% for c in courses %}
+  <a class="tile" href="{% url 'student:course_detail' c.pk %}"><span class="code">{{ c.label }}</span><h3>{{ c.title }}</h3>
+  <span class="muted small">{{ c.faculty.display_name }} · {{ c.n_modules }} module{{ c.n_modules|pluralize }}</span></a>{% endfor %}</div>
+{% else %}<div class="empty"><strong>You are not enrolled in any course yet.</strong>Ask your administrator to enroll you.</div>{% endif %}
+{% if recent %}
+<div class="panel" style="margin-top:1.5rem"><h2>Recent games</h2>
+  <ul style="margin:0;padding-left:1.1rem">{% for a in recent %}<li>{{ a.get_game_type_display }} on <a href="{% url 'student:module_detail' a.module.pk %}">{{ a.module.title }}</a>: {{ a.score }} of {{ a.total_items }} <span class="muted small">({{ a.completed_at|date:"M j" }})</span></li>{% endfor %}</ul></div>
+{% endif %}
+{% endblock %}

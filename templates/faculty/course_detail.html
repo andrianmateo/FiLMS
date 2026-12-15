@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ course.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'faculty:dashboard' %}">My courses</a> ›</div>
+  <div class="row between"><div><h1>{{ course.label }}: {{ course.title }}</h1><p class="muted">{{ n_students }} enrolled student{{ n_students|pluralize }}</p></div>
+  <a class="btn secondary" href="{% url 'faculty:course_results' course.pk %}">Class results</a></div></div>
+
+<div class="panel">
+  <h2>Upload a module</h2>
+  <form method="post" enctype="multipart/form-data" class="form-wide">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <p class="help muted small">PDF, DOCX, or PPTX with selectable text, up to 20 MB. Scanned pages and images cannot be read.</p>
+    <button class="btn" type="submit">Upload module</button>
+  </form>
+</div>
+
+<h2 style="margin-top:2rem">Modules</h2>
+{% if modules %}
+<div class="panel" style="padding:0"><div class="table-wrap"><table>
+  <thead><tr><th>Module</th><th>Summary</th><th>Questions</th><th>Students see</th></tr></thead>
+  <tbody>{% for m in modules %}{% with s=m.current_summary %}
+    <tr><td><a href="{% url 'faculty:module_detail' m.pk %}"><strong>{{ m.title }}</strong></a><br><span class="muted small">{{ m.file_type|upper }} · {{ m.word_count }} words</span></td>
+    <td>{% if s %}<span class="chip {{ s.status }}">{{ s.get_status_display }}</span>{% else %}<span class="chip">Not generated</span>{% endif %}</td>
+    <td>{% with total=m.questions.count approved=m.approved_questions.count %}{% if total %}{{ approved }} of {{ total }} approved{% else %}<span class="muted">None yet</span>{% endif %}{% endwith %}</td>
+    <td><span class="chip {{ m.status }}">{{ m.get_status_display }}</span></td></tr>{% endwith %}{% endfor %}</tbody>
+</table></div></div>
+{% else %}<div class="empty"><strong>No modules yet.</strong>Upload your first module above.</div>{% endif %}
+{% endblock %}

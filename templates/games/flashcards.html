@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Flashcards: {{ module.title }}{% endblock %}
+{% block content %}
+<div class="game" id="game" data-submit-url="{% url 'games:submit' module.pk 'flashcards' %}" data-back-url="{% url 'student:module_detail' module.pk %}">
+  <div class="game-top"><div><a href="{% url 'student:module_detail' module.pk %}">‹ {{ module.title }}</a><h1 style="margin:.2rem 0 0">Flashcards</h1></div><span id="counter" class="muted"></span></div>
+  <noscript><p class="panel">The games need JavaScript. Please turn it on in your browser.</p></noscript>
+  <div id="stage"></div>
+</div>
+{{ cards|json_script:"cards-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/common.js' %}"></script><script src="{% static 'js/flashcards.js' %}"></script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Matching: {{ module.title }}{% endblock %}
+{% block content %}
+<div class="game" style="max-width:900px" id="game" data-submit-url="{% url 'games:submit' module.pk 'matching' %}" data-back-url="{% url 'student:module_detail' module.pk %}">
+  <div class="game-top"><div><a href="{% url 'student:module_detail' module.pk %}">‹ {{ module.title }}</a><h1 style="margin:.2rem 0 0">Matching</h1></div></div>
+  <noscript><p class="panel">The games need JavaScript. Please turn it on in your browser.</p></noscript>
+  <div id="stage"></div>
+</div>
+{{ round|json_script:"match-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/common.js' %}"></script><script src="{% static 'js/matching.js' %}"></script>{% endblock %}

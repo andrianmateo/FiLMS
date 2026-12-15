@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Accounts created{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:users' %}">Accounts</a> ›</div><h1>{{ summary.created }} account{{ summary.created|pluralize }} created</h1></div>
+<div class="warning-panel" role="alert"><strong>Save these passwords now.</strong> They are shown only once and FiLMS does not keep them in readable form. Give each student their own username and password privately. Students must choose a new password when they first log in.</div>
+
+<div class="figures" style="margin-top:1.25rem">
+  <div><strong>{{ summary.created }}</strong><span>created</span></div>
+  {% if course %}<div><strong>{{ summary.enrolled }}</strong><span>enrolled in {{ course.label }}</span></div>{% endif %}
+  <div><strong>{{ summary.existing }}</strong><span>already existed</span></div>
+  <div><strong>{{ summary.skipped }}</strong><span>skipped as possible duplicates</span></div>
+  <div><strong>{{ summary.errors }}</strong><span>with problems</span></div>
+</div>
+
+{% if summary.created %}
+<div class="row no-print" style="margin-bottom:1rem">
+  <button class="btn" type="button" id="download-csv">Download as CSV</button>
+  <button class="btn secondary" type="button" onclick="window.print()">Print</button>
+</div>
+<div class="panel" style="padding:0"><div class="table-wrap"><table id="credentials">
+  <thead><tr><th>Student ID</th><th>Last name</th><th>First name</th><th>Username</th><th>Temporary password</th></tr></thead>
+  <tbody>{% for r in rows %}{% if r.created %}<tr><td>{{ r.student_id }}</td><td>{{ r.last_name }}</td><td>{{ r.first_name }}</td><td><code>{{ r.student_id }}</code></td><td><code>{{ r.password }}</code></td></tr>{% endif %}{% endfor %}</tbody>
+</table></div></div>
+{% endif %}
+
+{% if summary.skipped or summary.errors or summary.existing %}
+<div class="panel no-print"><h2>Not created</h2>
+  <ul>{% for r in rows %}{% if not r.created and r.status != 'new' %}<li><strong>Line {{ r.line }}:</strong> {% if r.full_name %}{{ r.full_name }} ({{ r.student_id }}){% else %}{{ r.raw }}{% endif %}. {% if r.status == 'exists' %}Already has an account{% if r.enrolled %} and was enrolled in the course{% endif %}.{% else %}{{ r.message }}{% endif %}</li>{% endif %}{% endfor %}</ul>
+</div>
+{% endif %}
+<p class="no-print"><a class="btn secondary" href="{% url 'manage:users_bulk' %}">Add another list</a> <a class="btn ghost" href="{% url 'manage:users' %}">Back to accounts</a></p>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var btn = document.getElementById("download-csv"), table = document.getElementById("credentials");
+  if (!btn || !table) return;
+  btn.addEventListener("click", function () {
+    var lines = [];
+    table.querySelectorAll("tr").forEach(function (tr) {
+      var cells = Array.prototype.map.call(tr.children, function (c) { return '"' + c.textContent.trim().replace(/"/g, '""') + '"'; });
+      lines.push(cells.join(","));
+    });
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "films-student-accounts.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>{% endblock %}

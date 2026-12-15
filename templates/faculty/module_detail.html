@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load films_extras %}
+{% block title %}{{ module.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="crumbs"><a href="{% url 'faculty:dashboard' %}">My courses</a> › <a href="{% url 'faculty:course_detail' module.course.pk %}">{{ module.course.label }}</a> ›</div>
+  <div class="row between"><div><h1>{{ module.title }}</h1>
+    <p class="muted small">{{ module.original_name }} · {{ module.word_count }} words · <span class="chip {{ module.status }}">{{ module.get_status_display }}</span></p></div>
+    <div class="row">
+      <a class="btn secondary small" href="{% url 'module_file' module.pk %}">Download original</a>
+      <form class="inline" method="post" action="{% url 'faculty:module_visibility' module.pk %}">{% csrf_token %}<button class="btn secondary small" type="submit">{% if module.is_visible %}Hide from students{% else %}Show to students{% endif %}</button></form>
+      <form class="inline" method="post" action="{% url 'faculty:module_delete' module.pk %}" onsubmit="return confirm('Delete this module and every summary, question, and game score made from it? This cannot be undone.');">{% csrf_token %}<button class="btn danger small" type="submit">Delete</button></form>
+    </div></div>
+</div>
+
+{% if module.ai_error %}<ul class="messages"><li class="error">The last AI attempt failed: {{ module.ai_error }}</li></ul>{% endif %}
+
+<div class="panel">
+  <form method="post" action="{% url 'faculty:module_generate' module.pk %}" class="row between gen-form"
+    {% if summary or n_questions %}onsubmit="return confirm('This replaces the current summary and all questions, including any edits you made. Continue?');"{% endif %}>
+    {% csrf_token %}
+    <div>
+      {% if summary or n_questions %}<strong>Drafts are ready to review below.</strong><br><span class="muted small">Nothing reaches students until you approve it. Generating again replaces the current drafts.</span>
+      {% else %}<strong>Next step: generate the AI drafts.</strong><br><span class="muted small">{% if ai_demo_mode %}The demo generator writes a placeholder summary and questions from this module. {% else %}The AI writes a summary and review questions from this module. {% endif %}You check them before students can see them.</span>{% endif %}
+    </div>
+    <div class="row"><span class="loading-note">Working. This can take up to a minute.</span>
+      <button class="btn {% if summary or n_questions %}secondary{% endif %}" type="submit">{% if summary or n_questions %}Generate again{% else %}Generate summary and questions{% endif %}</button></div>
+  </form>
+</div>
+
+{% if summary or n_questions %}
+<div class="review" style="margin-top:1.25rem">
+  <section class="panel" aria-labelledby="src-h">
+    <h2 id="src-h">From your module</h2>
+    <p class="muted small">Compare the AI draft with the text it was given.</p>
+    <div class="source-box" tabindex="0">{{ source_preview }}{% if source_truncated %}
+
+[The rest of the module is not shown here. The AI used the full text.]{% endif %}</div>
+  </section>
+
+  <section aria-labelledby="draft-h">
+    <div class="panel">
+      <div class="draft-head"><h2 id="draft-h" style="margin:0">Summary</h2>
+        {% if summary %}<span><span class="chip {{ summary.status }}">{{ summary.get_status_display }}</span>
+        {% if summary.source == 'demo' %}<span class="chip demo" title="Made by the offline demo generator, not by Claude">Demo generator</span>{% elif summary.source %}<span class="chip">{{ summary.source }}</span>{% endif %}
+        {% if summary.edited_by_faculty %}<span class="chip">Edited by you</span>{% endif %}</span>{% endif %}</div>
+      {% if summary %}
+        <div class="reading" style="font-size:1rem">{{ summary.content|summary_html }}</div>
+        <div class="draft-actions">
+          {% if summary.status != 'approved' %}<form class="inline" method="post" action="{% url 'faculty:summary_action' summary.pk 'approve' %}">{% csrf_token %}<button class="btn" type="submit">Approve summary</button></form>{% endif %}
+          <a class="btn secondary" href="{% url 'faculty:summary_edit' summary.pk %}">Edit</a>
+          {% if summary.status != 'rejected' %}<form class="inline" method="post" action="{% url 'faculty:summary_action' summary.pk 'reject' %}">{% csrf_token %}<button class="btn danger" type="submit">Reject</button></form>{% endif %}
+        </div>
+      {% else %}<p class="muted">No summary yet.</p>{% endif %}
+    </div>
+
+    <div class="panel">
+      <div class="draft-head"><h2 style="margin:0">Review questions</h2>
+        <span class="muted small">{{ n_approved }} approved · {{ n_pending }} waiting · {{ n_questions }} total</span></div>
+      {% if n_pending %}<form method="post" action="{% url 'faculty:questions_approve_all' module.pk %}" onsubmit="return confirm('Approve all {{ n_pending }} waiting questions without checking each one?');">{% csrf_token %}<button class="btn secondary small" type="submit">Approve all waiting questions</button></form>{% endif %}
+      {% for title, items in grouped %}{% if items %}
+        <h3 class="group-title">{{ title }} ({{ items|length }})</h3>
+        {% for q in items %}
+        <article class="qcard is-{{ q.status }}">
+          <div class="row between"><span class="chip {{ q.status }}">{{ q.get_status_display }}</span>{% if q.edited_by_faculty %}<span class="muted small">Edited by you</span>{% endif %}</div>
+          {% if q.question_type == 'term' %}
+            <div class="stem"><strong>{{ q.text }}</strong></div><div class="why">{{ q.answer_text }}</div>
+          {% else %}
+            <div class="stem">{{ q.text }}</div>
+            <ol>{% for c in q.choices %}<li {% if forloop.counter0 == q.correct_index %}class="correct"{% endif %}>{{ c }}{% if forloop.counter0 == q.correct_index %} (correct){% endif %}</li>{% endfor %}</ol>
+            {% if q.explanation %}<div class="why">{{ q.explanation }}</div>{% endif %}
+          {% endif %}
+          <div class="acts">
+            {% if q.status != 'approved' %}<form class="inline" method="post" action="{% url 'faculty:question_action' q.pk 'approve' %}">{% csrf_token %}<button class="btn small" type="submit">Approve</button></form>{% endif %}
+            <a class="btn secondary small" href="{% url 'faculty:question_edit' q.pk %}">Edit</a>
+            {% if q.status != 'rejected' %}<form class="inline" method="post" action="{% url 'faculty:question_action' q.pk 'reject' %}">{% csrf_token %}<button class="btn ghost small" type="submit">Reject</button></form>{% endif %}
+            <form class="inline" method="post" action="{% url 'faculty:question_action' q.pk 'delete' %}" onsubmit="return confirm('Delete this question?');">{% csrf_token %}<button class="btn danger small" type="submit">Delete</button></form>
+          </div>
+        </article>{% endfor %}{% endif %}{% endfor %}
+    </div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.gen-form').forEach(function(f){f.addEventListener('submit',function(e){if(!e.defaultPrevented){f.classList.add('is-busy');}});});</script>{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Delete accounts{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:users' %}">Accounts</a> ›</div>
+  <h1>Delete {{ deletable|length }} account{{ deletable|length|pluralize }}?</h1>
+  <p class="muted">Deleting is permanent. If you may need their records later, deactivate the account instead (Accounts, Edit, untick Active).</p></div>
+
+{% if error %}<ul class="messages" role="alert"><li class="error">{{ error }}</li></ul>{% endif %}
+
+{% if blocked %}
+<div class="warning-panel" role="note"><strong>These accounts cannot be deleted, so they will be skipped:</strong>
+  <ul>{% for i in blocked %}<li><strong>{{ i.user.display_name }}</strong> ({{ i.user.school_id|default:i.user.username }}): {{ i.blocked }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+{% if deletable %}
+<form method="post" class="panel">{% csrf_token %}
+  {% for i in deletable %}<input type="hidden" name="ids" value="{{ i.user.pk }}">{% endfor %}
+  {% for i in blocked %}<input type="hidden" name="ids" value="{{ i.user.pk }}">{% endfor %}
+  <input type="hidden" name="step" value="confirm">
+  <h2>What will be removed</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Account</th><th>Role</th><th class="num">Enrollments</th><th class="num">Game results</th><th class="num">Badges</th></tr></thead>
+    <tbody>{% for i in deletable %}<tr><td>{{ i.user.display_name }}<br><span class="muted small">{{ i.user.school_id|default:i.user.username }}</span></td><td>{{ i.user.get_role_display }}</td>
+      <td class="num">{{ i.enrollments }}</td><td class="num">{{ i.attempts }}</td><td class="num">{{ i.badges }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><th colspan="2">Total</th><th class="num">{{ totals.enrollments }}</th><th class="num">{{ totals.attempts }}</th><th class="num">{{ totals.badges }}</th></tr></tfoot>
+  </table></div>
+  <p class="small muted" style="margin-top:.8rem">Their enrollments, game scores, points, and badges are deleted with them, and teachers will no longer see them in class results. Modules that a deleted teacher uploaded stay in their course.</p>
+  <label class="check"><input type="checkbox" name="understand" value="on"> I understand this cannot be undone.</label>
+  <div class="row" style="margin-top:1rem"><button class="btn danger" type="submit">Delete permanently</button><a class="btn ghost" href="{% url 'manage:users' %}">Cancel</a></div>
+</form>
+{% else %}
+<div class="empty"><strong>Nothing can be deleted from this selection.</strong><a href="{% url 'manage:users' %}">Back to accounts</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<div class="empty"><strong>You do not have access to this page.</strong>
+Your account role does not include it. <a href="{% url 'home' %}">Go to your home page</a>.</div>
+{% endblock %}

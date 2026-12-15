@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My courses</h1><p class="muted">Upload a module, let the AI draft a summary and questions, then check them before students see anything.</p></div>
+{% if needs_review %}
+<div class="panel" style="border-left:5px solid var(--accent)">
+  <h2>Waiting for your review</h2>
+  <ul style="margin:0;padding-left:1.1rem">{% for m in needs_review %}
+    <li><a href="{% url 'faculty:module_detail' m.pk %}">{{ m.title }}</a> <span class="muted small">in {{ m.course.label }} · {{ m.pending_review_count }} item{{ m.pending_review_count|pluralize }} to review</span></li>{% endfor %}</ul>
+</div><div style="height:1.25rem"></div>
+{% endif %}
+{% if courses %}
+<div class="grid">{% for c in courses %}
+  <a class="tile" href="{% url 'faculty:course_detail' c.pk %}"><span class="code">{{ c.label }}</span><h3>{{ c.title }}</h3>
+  <span class="muted small">{{ c.n_students }} student{{ c.n_students|pluralize }} · {{ c.n_modules }} module{{ c.n_modules|pluralize }}</span></a>{% endfor %}</div>
+{% else %}
+<div class="empty"><strong>No courses are assigned to you yet.</strong>Ask your administrator to assign you to a course.</div>
+{% endif %}
+{% endblock %}

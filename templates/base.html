@@ -1,0 +1,45 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FiLMS{% endblock %} · FiLMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Literata:opsz,wght@7..72,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% with vn=request.resolver_match.view_name %}
+<input type="checkbox" id="menu-toggle" class="menu-toggle sr-only" aria-label="Show menu">
+<div class="topbar"><a class="brand" href="{% url 'home' %}">FiLMS</a><label for="menu-toggle">Menu</label></div>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}">FiLMS<small>Filamer Christian University<br>AI-Featured Learning Management System</small></a>
+    <nav class="nav" aria-label="Main">
+      {% if user.role == 'admin' %}
+        <a href="{% url 'manage:dashboard' %}" {% if vn == 'manage:dashboard' %}aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'manage:users' %}" {% if 'user' in vn %}aria-current="page"{% endif %}>Accounts</a>
+        <a href="{% url 'manage:courses' %}" {% if 'course' in vn and 'manage' in vn %}aria-current="page"{% endif %}>Courses and enrollment</a>
+        {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Data admin</a>{% endif %}
+      {% elif user.role == 'faculty' %}
+        <a href="{% url 'faculty:dashboard' %}" {% if 'faculty:' in vn %}aria-current="page"{% endif %}>My courses</a>
+      {% else %}
+        <a href="{% url 'student:dashboard' %}" {% if vn == 'student:dashboard' or vn == 'student:course_detail' or vn == 'student:module_detail' %}aria-current="page"{% endif %}>My courses</a>
+        <a href="{% url 'student:progress' %}" {% if vn == 'student:progress' %}aria-current="page"{% endif %}>My progress</a>
+      {% endif %}
+      <a href="{% url 'accounts:password_change' %}" {% if vn == 'accounts:password_change' %}aria-current="page"{% endif %}>Change password</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    </nav>
+    <div class="who"><strong>{{ user.display_name }}</strong>{{ user.get_role_display }}{% if user.school_id %}<br>{{ user.school_id }}{% endif %}</div>
+  </aside>
+  <main class="main" id="main">
+    {% if show_demo_banner and user.role != 'student' %}<div class="demo-banner" role="note"><strong>Demo mode.</strong> The AI is not connected. Summaries and questions come from a simple placeholder generator, not Claude. See the README to connect Claude.</div>{% endif %}
+    {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endwith %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

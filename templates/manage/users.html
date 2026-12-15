@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<div class="page-head row between"><h1>Accounts</h1><div class="row"><a class="btn secondary" href="{% url 'manage:users_bulk' %}">Bulk create students</a><a class="btn" href="{% url 'manage:user_create' %}">New account</a></div></div>
+<form method="get" class="row" style="margin-bottom:1rem">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, ID, username, or email" aria-label="Search accounts" style="max-width:320px">
+  <select name="role" aria-label="Filter by role" style="max-width:180px">
+    <option value="">All roles</option>
+    <option value="student" {% if role == 'student' %}selected{% endif %}>Students</option>
+    <option value="faculty" {% if role == 'faculty' %}selected{% endif %}>Faculty</option>
+    <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admins</option>
+  </select>
+  <button class="btn secondary" type="submit">Filter</button>
+</form>
+<div class="panel" style="padding:0">
+  {% if page %}
+  <form method="post" action="{% url 'manage:users_delete' %}">{% csrf_token %}
+  <div class="row between no-print" style="padding:.7rem .9rem;border-bottom:1px solid var(--line)">
+    <span class="muted small">Tick accounts to remove many at once. Deactivating is safer if you may need their records.</span>
+    <button class="btn danger small" type="submit">Delete selected…</button>
+  </div>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th style="width:2.2rem"><input type="checkbox" id="select-all" aria-label="Select all accounts on this page"></th><th>Name</th><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for u in page %}
+      <tr><td>{% if u.pk != user.pk %}<input type="checkbox" name="ids" value="{{ u.pk }}" class="pick" aria-label="Select {{ u.display_name }}">{% endif %}</td><td>{{ u.display_name }}<br><span class="muted small">{{ u.email }}</span></td><td class="nowrap">{% if u.school_id %}{{ u.school_id }}{% elif u.role == 'student' or u.role == 'faculty' %}<span class="chip pending" title="Add an ID by editing this account">No ID</span>{% else %}<span class="muted">–</span>{% endif %}</td><td class="nowrap">{% if u.school_id and u.username == u.school_id %}<span class="muted">same as ID</span>{% else %}{{ u.username }}{% endif %}</td><td>{{ u.get_role_display }}</td>
+      <td>{% if u.is_active %}<span class="chip approved">Active</span>{% else %}<span class="chip rejected">Deactivated</span>{% endif %}</td>
+      <td><div class="actions"><a class="btn secondary small" href="{% url 'manage:user_edit' u.pk %}">Edit</a><a class="btn ghost small" href="{% url 'manage:user_password' u.pk %}">Reset password</a>{% if u.pk != user.pk %}<a class="btn danger small" href="{% url 'manage:users_delete' %}?id={{ u.pk }}">Delete</a>{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  </form>
+  {% if page.paginator.num_pages > 1 %}<div class="row" style="padding:.8rem">
+    {% if page.has_previous %}<a class="btn secondary small" href="?page={{ page.previous_page_number }}&q={{ q }}&role={{ role }}">Previous</a>{% endif %}
+    <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="btn secondary small" href="?page={{ page.next_page_number }}&q={{ q }}&role={{ role }}">Next</a>{% endif %}</div>{% endif %}
+  {% else %}<div class="empty"><strong>No accounts match.</strong>Try a different search.</div>{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var all = document.getElementById("select-all");
+  if (!all) return;
+  all.addEventListener("change", function () { document.querySelectorAll(".pick").forEach(function (b) { b.checked = all.checked; }); });
+})();
+</script>{% endblock %}

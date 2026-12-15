@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Bulk create students{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:users' %}">Accounts</a> ›</div><h1>Bulk create students</h1>
+<p class="muted">Paste or upload a class list. FiLMS checks it first, so nothing is created until you confirm. Each student gets a random temporary password and must choose their own at first login.</p></div>
+
+<form method="post" enctype="multipart/form-data" class="panel form-wide">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <p class="small muted">Format: <code>{{ example }}</code> (student ID, last name, first name, and optionally an email). Up to {{ max_rows }} students at a time. The student ID becomes the username.</p>
+
+  {% if rows %}
+  <h2 style="margin-top:1.5rem">Check the list</h2>
+  <div class="row small" style="margin-bottom:.8rem">
+    <span class="chip approved">{{ n_new }} ready to create</span>
+    {% if n_review %}<span class="chip pending">{{ n_review }} need your decision</span>{% endif %}
+    {% if n_exists %}<span class="chip">{{ n_exists }} already exist</span>{% endif %}
+    {% if n_error %}<span class="chip rejected">{{ n_error }} with problems</span>{% endif %}
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Line</th><th>Student ID</th><th>Name</th><th>What will happen</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr>
+        <td>{{ r.line }}</td>
+        <td>{% if r.student_id %}{{ r.student_id }}{% else %}<span class="muted">–</span>{% endif %}</td>
+        <td>{% if r.full_name %}{{ r.full_name }}{% else %}<code class="small">{{ r.raw }}</code>{% endif %}</td>
+        <td>
+          {% if r.status == 'new' %}<span class="chip approved">Create account</span>
+          {% elif r.status == 'exists' %}<span class="chip">Already exists</span><div class="small muted">{{ r.message }}</div>
+          {% elif r.status == 'review' %}<span class="chip pending">Possible duplicate</span>
+            <ul class="small" style="margin:.3rem 0 .3rem 1rem;padding:0">{% for s in r.similar %}<li>{{ s.label }}: {{ s.reason }}</li>{% endfor %}</ul>
+            <label class="check small"><input type="checkbox" name="allow" value="{{ r.line }}"> This is a different person. Create it anyway.</label>
+          {% else %}<span class="chip rejected">Problem</span><div class="small">{{ r.message }}</div>{% endif %}
+        </td>
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+
+  <div class="row" style="margin-top:1rem">
+    <button class="btn {% if rows %}secondary{% endif %}" type="submit" name="action" value="preview">{% if rows %}Check the list again{% else %}Check the list{% endif %}</button>
+    {% if rows and can_create %}<button class="btn" type="submit" name="action" value="create">Create the accounts</button>{% endif %}
+    <a class="btn ghost" href="{% url 'manage:users' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

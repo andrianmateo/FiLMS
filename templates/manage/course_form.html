@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:courses' %}">Courses</a> ›</div><h1>{{ title }}</h1></div>
+<form method="post" class="panel form-narrow">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="row"><button class="btn" type="submit">Save course</button><a class="btn ghost" href="{% url 'manage:courses' %}">Cancel</a>{% if course %}<a class="btn danger" href="{% url 'manage:course_delete' course.pk %}" style="margin-left:auto">Delete course…</a>{% endif %}</div>
+</form>
+{% endblock %}

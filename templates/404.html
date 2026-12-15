@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<div class="empty"><strong>We could not find that page.</strong>
+It may have been removed, or it may belong to a course you are not part of. <a href="{% url 'home' %}">Go to your home page</a>.</div>
+{% endblock %}

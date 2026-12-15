@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ course.label }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'student:dashboard' %}">My courses</a> ›</div><h1>{{ course.label }}: {{ course.title }}</h1><p class="muted">Taught by {{ course.faculty.display_name }}</p></div>
+{% if modules %}
+<div class="grid">{% for item in modules %}
+  <a class="tile" href="{% url 'student:module_detail' item.module.pk %}"><h3>{{ item.module.title }}</h3>
+    <span class="muted small">{{ item.module.file_type|upper }} · added {{ item.module.uploaded_at|date:"M j, Y" }}</span><br>
+    {% if item.has_summary %}<span class="chip approved">Summary ready</span>{% else %}<span class="chip">Summary coming</span>{% endif %}
+    {% if item.avail.any %}<span class="chip approved">Games ready</span>{% endif %}</a>{% endfor %}</div>
+{% else %}<div class="empty"><strong>No modules yet.</strong>Your teacher has not published a module for this course.</div>{% endif %}
+{% endblock %}

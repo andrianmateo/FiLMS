@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · FiLMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Literata:opsz,wght@7..72,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body>
+<div class="login-wrap">
+  <section class="login-art">
+    <span class="brand">FiLMS</span>
+    <p>Read less. Remember more. Practice from your own modules.</p>
+    <ol>
+      <li>Your teacher uploads the module.</li>
+      <li>AI drafts a summary and review questions.</li>
+      <li>Your teacher checks and approves them.</li>
+      <li>You read, then practice with games.</li>
+    </ol>
+    <span class="small">Filamer Christian University · College of Computer Studies</span>
+  </section>
+  <section class="login-form">
+    <h1>Log in</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="form-row"><label for="id_username">Username</label><input type="text" name="username" id="id_username" autocomplete="username" autofocus required value="{{ form.username.value|default:'' }}"></div>
+      <div class="form-row"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="muted small" style="margin-top:1.2rem">Forgot your password? Ask your administrator to reset it.</p>
+  </section>
+</div>
+</body></html>

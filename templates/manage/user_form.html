@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:users' %}">Accounts</a> ›</div><h1>{{ title }}</h1>
+{% if is_new %}<p class="muted">The person will be asked to choose their own password the first time they log in.</p>{% endif %}</div>
+<form method="post" class="panel form-narrow" id="user-form">{% csrf_token %}
+  {% if similar %}
+  <div class="warning-panel" role="alert">
+    <strong>Possible duplicate. Please check before creating this account.</strong>
+    <ul>{% for other, reason in similar %}<li><strong>{{ other.display_name }}</strong> · {% if other.school_id %}{{ other.school_id }}{% else %}username {{ other.username }}{% endif %} · {{ other.get_role_display }}{% if not other.is_active %} (deactivated){% endif %}<br><span class="small muted">{{ reason }}</span></li>{% endfor %}</ul>
+    <label class="check"><input type="checkbox" name="confirm_different" value="on" {% if form.confirm_different.value %}checked{% endif %}> {{ form.confirm_different.label }}</label>
+  </div>
+  {% endif %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% if field.name != 'confirm_different' %}{% include "partials/field.html" %}{% endif %}{% endfor %}
+  <div class="row"><button class="btn" type="submit">{% if is_new %}Create account{% else %}Save changes{% endif %}</button><a class="btn ghost" href="{% url 'manage:users' %}">Cancel</a>{% if target and target.pk != user.pk %}<a class="btn danger" href="{% url 'manage:users_delete' %}?id={{ target.pk }}" style="margin-left:auto">Delete account…</a>{% endif %}</div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+(function () {
+  var role = document.getElementById("id_role");
+  if (!role) return;
+  var rows = { student: document.getElementById("id_student_id"), faculty: document.getElementById("id_faculty_id") };
+  function sync() {
+    Object.keys(rows).forEach(function (key) {
+      if (!rows[key]) return;
+      rows[key].closest(".form-row").style.display = role.value === key ? "" : "none";
+    });
+  }
+  role.addEventListener("change", sync); sync();
+})();
+</script>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Class results{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'faculty:dashboard' %}">My courses</a> › <a href="{% url 'faculty:course_detail' course.pk %}">{{ course.label }}</a> ›</div><h1>Class results</h1>
+<p class="muted">How students in {{ course.label }} are doing in the review games. These are practice results, not grades.</p></div>
+<div class="panel" style="padding:0"><h2 style="padding:1rem 1rem 0">By student</h2>
+{% if rows %}<div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Student ID</th><th class="num">Games played</th><th class="num">Accuracy</th><th class="num">Points</th><th>Last played</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.student.display_name }}</td><td>{{ r.student.student_id|default:"–" }}</td><td class="num">{{ r.attempts }}</td><td class="num">{% if r.accuracy is not None %}{{ r.accuracy }}%{% else %}<span class="muted">–</span>{% endif %}</td><td class="num">{{ r.points }}</td><td>{% if r.last %}{{ r.last|date:"M j, Y g:i A" }}{% else %}<span class="muted">Has not played yet</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<div class="empty" style="margin:1rem"><strong>No students are enrolled yet.</strong>Ask your administrator to enroll students.</div>{% endif %}</div>
+<div class="panel" style="padding:0"><h2 style="padding:1rem 1rem 0">By module</h2>
+{% if module_rows %}<div class="table-wrap"><table>
+  <thead><tr><th>Module</th><th class="num">Students who played</th><th class="num">Games played</th><th class="num">Accuracy</th></tr></thead>
+  <tbody>{% for r in module_rows %}<tr><td><a href="{% url 'faculty:module_detail' r.module.pk %}">{{ r.module.title }}</a></td><td class="num">{{ r.players }} of {{ n_students }}</td><td class="num">{{ r.attempts }}</td><td class="num">{% if r.accuracy is not None %}{{ r.accuracy }}%{% else %}<span class="muted">–</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<div class="empty" style="margin:1rem"><strong>No modules yet.</strong></div>{% endif %}</div>
+{% endblock %}

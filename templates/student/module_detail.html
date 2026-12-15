@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load films_extras %}
+{% block title %}{{ module.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'student:dashboard' %}">My courses</a> › <a href="{% url 'student:course_detail' module.course.pk %}">{{ module.course.label }}</a> ›</div>
+  <div class="row between"><h1>{{ module.title }}</h1><a class="btn secondary" href="{% url 'module_file' module.pk %}">Download full module</a></div></div>
+<div class="read-layout">
+  <article class="panel">
+    {% if summary %}
+      <div class="reading">{{ summary.content|summary_html }}</div>
+    {% else %}
+      <div class="empty"><strong>No summary yet.</strong>Your teacher has not approved a summary for this module. You can still download the full module.</div>
+    {% endif %}
+  </article>
+  <aside class="practice" aria-label="Practice">
+    <h2 style="margin:0">Practice</h2>
+    {% if avail.can_quiz %}<a class="game-card" href="{% url 'games:quiz' module.pk %}"><strong>Quiz</strong><span class="muted small">{{ avail.quiz }} question{{ avail.quiz|pluralize }} · 10 points each</span>
+      {% if best.quiz %}<div class="best">Best: {{ best.quiz.score }} of {{ best.quiz.total }}</div>{% endif %}</a>
+    {% else %}<div class="game-card off"><strong>Quiz</strong><span class="small">Needs at least {{ avail.minimum }} approved questions</span></div>{% endif %}
+    {% if avail.can_flashcards %}<a class="game-card" href="{% url 'games:flashcards' module.pk %}"><strong>Flashcards</strong><span class="muted small">{{ avail.terms }} term{{ avail.terms|pluralize }}</span>
+      {% if best.flashcards %}<div class="best">Best: {{ best.flashcards.score }} of {{ best.flashcards.total }}</div>{% endif %}</a>
+    {% else %}<div class="game-card off"><strong>Flashcards</strong><span class="small">Needs at least {{ avail.minimum }} approved terms</span></div>{% endif %}
+    {% if avail.can_matching %}<a class="game-card" href="{% url 'games:matching' module.pk %}"><strong>Matching</strong><span class="muted small">Match terms to meanings</span>
+      {% if best.matching %}<div class="best">Best: {{ best.matching.score }} of {{ best.matching.total }}</div>{% endif %}</a>
+    {% else %}<div class="game-card off"><strong>Matching</strong><span class="small">Needs at least {{ avail.minimum }} approved terms</span></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete course{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:courses' %}">Courses</a> ›</div>
+  <h1>Delete {{ course.label }}?</h1>
+  <p class="muted">{{ course.title }} · taught by {{ course.faculty.display_name }}. Deleting is permanent. To keep the records but hide the course, untick Active when you edit it.</p></div>
+{% if error %}<ul class="messages" role="alert"><li class="error">{{ error }}</li></ul>{% endif %}
+<form method="post" class="panel">{% csrf_token %}
+  <h2>What will be removed</h2>
+  <div class="figures">
+    <div><strong>{{ impact.modules }}</strong><span>module{{ impact.modules|pluralize }} and their uploaded files</span></div>
+    <div><strong>{{ impact.summaries }}</strong><span>summar{{ impact.summaries|pluralize:"y,ies" }}</span></div>
+    <div><strong>{{ impact.questions }}</strong><span>question{{ impact.questions|pluralize }}</span></div>
+    <div><strong>{{ impact.attempts }}</strong><span>game result{{ impact.attempts|pluralize }}</span></div>
+    <div><strong>{{ impact.enrollments }}</strong><span>enrollment{{ impact.enrollments|pluralize }}</span></div>
+  </div>
+  <p class="small muted">The students' and the teacher's accounts are <strong>not</strong> deleted, and neither are the badges students already earned. Delete accounts separately from the Accounts page.</p>
+  <label class="check"><input type="checkbox" name="understand" value="on"> I understand this cannot be undone.</label>
+  <div class="row" style="margin-top:1rem"><button class="btn danger" type="submit">Delete course permanently</button><a class="btn ghost" href="{% url 'manage:courses' %}">Cancel</a></div>
+</form>
+{% endblock %}

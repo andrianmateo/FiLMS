@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Enroll students{% endblock %}
+{% block content %}
+<div class="page-head"><div class="crumbs"><a href="{% url 'manage:courses' %}">Courses</a> ›</div><h1>Enroll students in {{ course.label }}</h1><p class="muted">{{ course.title }} · taught by {{ course.faculty.display_name }}</p></div>
+<form method="post" class="panel">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-row"><span class="label" style="font-weight:600;display:block;margin-bottom:.35rem">Tick every student who belongs in this course</span>
+    <div class="checks">{% for checkbox in form.students %}<label for="{{ checkbox.id_for_label }}">{{ checkbox.tag }} {{ checkbox.choice_label }}</label>{% empty %}<p class="muted">There are no student accounts yet. <a href="{% url 'manage:user_create' %}?role=student">Create one</a>.</p>{% endfor %}</div>
+    {{ form.students.errors }}</div>
+  <div class="row"><button class="btn" type="submit">Save enrollment</button><a class="btn ghost" href="{% url 'manage:courses' %}">Cancel</a></div>
+</form>
+{% endblock %}
